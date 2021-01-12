@@ -13,7 +13,9 @@
 ##	设计思路
 ###	平台架构
 1. 总体架构
+
 ![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhp.bmp)
+
 2. 模块说明
 Uhp server 通用http服务平台
 Uhp-sdk：http服务客户端；
@@ -321,15 +323,20 @@ int Cplugin::Doworker( struct AcceptedSession *p_session )
 ```
 #####	序列中心输出插件
 1. 单个获取流程
+
 ![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/one_seq.bmp)
+
 2. 批量获取流程
+
 ![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/bat_seq.bmp)
+
 3.客户端libuhp_sdk.so插件
 *SDK加载初始化时设置后台多个序列中心服务地址和端口，自带负载均均衡机制，当某一台服务不可用时，
 会进行熔断一段时间，然后自动转连到其他服务。后台服务支持分布式多活部署，保证了应用获取序列的高可用。
 *获取api接口
 unsigned long long GetSequence( char* name ) ;
 *获取流程
+
 ![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/sdk_seq.bmp)
 
 
