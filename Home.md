@@ -397,3 +397,12 @@ Content-length: 98^M
 sh makeinstall.sh 
 编译后安装到$HOME/bin、$HOME/shbin、$HOME/include、$HOME/lib等目录
 ## 安装
+*添加当前用户的环境变量
+```
+PATH=$PATH:$HOME/.local/bin:$HOME/bin:$HOME/shbin
+export PATH
+
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/lib
+export LANG=zh_CN.GB18030
+ulimit -c unlimited
+```
