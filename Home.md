@@ -239,11 +239,11 @@ int test_cursor( char *name, StrSeqAtrrMap *p_seqMap )
 
 ```
 ### 相关服务插件化
-Uhp是通用的http服务框架，要实现相关服务只需要开发相关输入、输出插件即可。
+1. Uhp是通用的http服务框架，要实现相关服务只需要开发相关输入、输出插件即可。
 标准插件接口：
-int Load();            // uhp启动时动态加载，初始化相关资源
-int Unload();			// uhp程序退出时卸载调用，释放相关初始化资源
-int Doworker( struct AcceptedSession *p_session );  //uhp线程池处理请求相关业务
+2. int Load();            // uhp启动时动态加载，初始化相关资源
+3. int Unload();			// uhp程序退出时卸载调用，释放相关初始化资源
+4. int Doworker( struct AcceptedSession *p_session );  //uhp线程池处理请求相关业务
 
 ####    序列中心插件
 采用服务端、客户端多机缓存模式，每个序列独立一把锁，不同序列访问互不竞争，最大程序提高序列的并发性能。
@@ -251,28 +251,28 @@ int Doworker( struct AcceptedSession *p_session );  //uhp线程池处理请求�
 
 #####   数据模型设计
 
-|字段名称|中文说明|字段类型|约束|备注
-|id|增值id|	BIGINT	NOT NULL|	主键
-
-
-seq_name	序列名称	VARCHAR (64)	NOT NULL	唯一索引
-seq_desc	序列描述	VARCHAR (80)		
-seq_type	序列类型	INT	DEFAULT 0	默认值0
-min_val	最小值	BIGINT	NOT NULL	
-max_val	最大值	BIGINT	NOT NULL	
-cur_val	当前值	BIGINT	DEFAULT 0	默认值0
-step	增长步长	INT	DEFAULT 1	默认值1
-alert_diff	服务端告警值	INT	DEFAULT 500	默认值500，少于500触发异步获取
-cache	服务端缓存个数	INT	DEFAULT 1000	一次获取个数
-client_cache	客户端缓存个数	INT	DEFAULT 100	一次获取个数
-client_alert_diff	客户端告警值	INT	DEFAULT 50	默认值50，少于100触发异步获取
-batch_cache	cache队列长度	INT	DEFAULT 10	cache队列长度,批量获取使用
-batch_fetch	每次提取cache数	INT	DEFAULT 3	每次提取个数方便cache,批量获取使用
-status	状态	INT	DEFAULT 0	默认启用
-cycle	是否循环	INT	DEFAULT 1	默认循环
-create_time	创建时间	DATETIME	DEFAULT NOW()	默认值当前时间
-update_time	修改时间	DATETIME	DEFAULT NOW()	默认值当前时间
-remark	备注	VARCHAR(100)		
+|字段名称|中文说明|字段类型|约束|备注|
+|---|---|---|---|---|
+id		|增值id		|BIGINT		|NOT NULL	|主键
+seq_name	|序列名称	|VARCHAR (64) 	|NOT NULL	|唯一索引
+seq_desc	|序列描述	|VARCHAR (80)	|	        |
+seq_type	|序列类型	|INT		|DEFAULT 0	|默认值0
+min_val		|最小值		|BIGINT		|NOT NULL	|
+max_val		|最大值		|BIGINT		|NOT NULL	|
+cur_val		|当前值		|BIGINT		|DEFAULT 0	|默认值0
+step		|增长步长	|INT		|DEFAULT 1	|默认值1
+alert_diff	|服务端告警值	|INT		|DEFAULT 500	|默认值500，少于500触发异步获取
+cache		|服务端缓存个数	|INT		|DEFAULT 1000	|一次获取个数
+client_cache	|客户端缓存个数	|INT		|DEFAULT 100	|一次获取个数
+client_alert_diff| 客户端告警值	|INT		|DEFAULT 50	|默认值50，少于100触发异步获取
+batch_cache	|cache队列长度	|INT		|DEFAULT 10	|cache队列长度,批量获取使用
+batch_fetch	|每次提取cache数|INT		|DEFAULT 3	|每次提取个数方便cache,批量获取使用
+status		|状态		|INT		|DEFAULT 0	|	默认启用
+cycle		|是否循环	|INT		|DEFAULT 1	|默认循环
+create_time	|创建时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
+update_time	|修改时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
+remark		|备注		|VARCHAR(100)	|		|
+		
 
 #####	序列中心输入插件
 #####	序列中心输出插件
