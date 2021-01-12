@@ -394,4 +394,6 @@ Content-length: 98^M
 
 ```
 ## 编译
+sh makeinstall.sh 
+编译后安装到$HOME/bin、$HOME/shbin、$HOME/include、$HOME/lib等目录
 ## 安装
