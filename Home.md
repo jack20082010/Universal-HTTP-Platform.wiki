@@ -339,7 +339,28 @@ unsigned long long GetSequence( char* name ) ;
 
 ![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/sdk_seq.bmp)
 
-
-
 ####	请求报文样例
+```
+POST /sequence HTTP/1.1^M
+Content-Type: application/json^M
+User-Agent: PostmanRuntime/7.26.8^M
+Accept: */*^M
+Postman-Token: d9354e84-a7f6-4ad7-befd-a6644dfdd9a8^M
+Host: 192.168.56.129:10608^M
+Accept-Encoding: gzip, deflate, br^M
+Connection: keep-alive^M
+Content-Length: 35^M
+^M
+{ "name": "seq_test1", "count": 1 } 
+
+```
 ####	响应报文样例
+```
+HTTP/1.1 200 OK^M
+Connection: keep-alive^M
+Content-Type: application/jsonutf-8^M
+Content-length: 98^M
+^M
+{ "errorCode":"0", "value":609705, "count":1, "step":1, "client_cache":0, "client_alert_diff":50 }
+
+```
