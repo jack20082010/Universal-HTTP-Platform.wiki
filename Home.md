@@ -275,6 +275,63 @@ remark		|备注		|VARCHAR(100)	|		|
 		
 
 #####	序列中心输入插件
+对输入报文进行合法性检查。
+```
+int Cplugin::Doworker( struct AcceptedSession *p_session )
+
+{	char		*p_content = NULL;
+	int		value_len;
+	char		nret;
+	char		*p_uri = NULL;
+	int		uri_len;
+	struct HttpEnv  *p_httpEnv = NULL;
+	char		*p_response = NULL;
+	char		err_msg[256];
+	
+	memset( err_msg, 0, sizeof(err_msg) );
+	p_httpEnv = GetSessionHttpEnv( p_session );
+	p_response = GetSessionResponse( p_session );
+	p_uri = GetHttpHeaderPtr_URI( p_httpEnv , & uri_len );
+	INFOLOGSG( "uri[%.*s]" , uri_len , p_uri );
+	
+	p_content = QueryHttpHeaderPtr( p_httpEnv , HTTP_HEADER_CONTENT_TYPE , & value_len );
+	if( !STRNICMP( p_content , == , HTTP_HEADER_CONTENT_TYPE_JSON , sizeof(HTTP_HEADER_CONTENT_TYPE_JSON) -1 ) )
+	{
+		snprintf( err_msg, sizeof(err_msg)-1, "content_type[%.*s] Is InCorrect" , value_len , p_content );
+		ERRORLOGSG( err_msg );
+		SET_ERROR_RESPONSE( p_response, -1, err_msg );
+		return -1;
+	}
+
+	if( uri_len == sizeof(URI_SEQUENCE)-1 && STRNICMP( p_uri , == , URI_SEQUENCE , uri_len ) )
+	{
+		//正常处理
+	}
+	else
+	{
+		snprintf( err_msg, sizeof(err_msg)-1, "uri unknown uri[%.*s]" , uri_len , p_uri );
+		ERRORLOGSG( err_msg  ); 
+		SET_ERROR_RESPONSE( p_response, -1, err_msg );
+		return -1;
+	}
+	
+	return 0;
+}
+
+```
 #####	序列中心输出插件
+1.	单个获取流程
+2.	批量获取流程
+3.	客户端libuhp_sdk.so插件
+*SDK加载初始化时设置后台多个序列中心服务地址和端口，自带负载均均衡机制，当某一台服务不可用时，
+会进行熔断一段时间，然后自动转连到其他服务。后台服务支持分布式多活部署，保证了应用获取序列的高可用。
+
+
+*获取api接口
+unsigned long long GetSequence( char* name ) ;
+*获取流程
+
+
+
 #####	请求报文样例
 ##### 	响应报文样例
