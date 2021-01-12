@@ -247,11 +247,11 @@ int test_cursor( char *name, StrSeqAtrrMap *p_seqMap )
 3. int Unload();			// uhp程序退出时卸载调用，释放相关初始化资源
 4. int Doworker( struct AcceptedSession *p_session );  //uhp线程池处理请求相关业务
 
-####    序列中心插件
+####   序列中心插件
 采用服务端、客户端多机缓存模式，每个序列独立一把锁，不同序列访问互不竞争，最大程序提高序列的并发性能。
 支持单笔获取和批量获取模式，适应不同业务需求，支持控制台修改缓存数量，客户端无需重启服务就能提高序列的性能。
 
-#####   数据模型设计
+####  数据模型设计
 
 |字段名称|中文说明|字段类型|约束|备注|
 |---|---|---|---|---|
@@ -276,7 +276,7 @@ update_time	|修改时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
 remark		|备注		|VARCHAR(100)	|		|
 		
 
-#####	序列中心输入插件
+####	序列中心输入插件
 对输入报文进行合法性检查。
 ```
 int Cplugin::Doworker( struct AcceptedSession *p_session )
@@ -321,7 +321,7 @@ int Cplugin::Doworker( struct AcceptedSession *p_session )
 }
 
 ```
-#####	序列中心输出插件
+####	序列中心输出插件
 1. 单个获取流程
 
 ![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/one_seq.bmp)
@@ -341,5 +341,5 @@ unsigned long long GetSequence( char* name ) ;
 
 
 
-#####	请求报文样例
-##### 	响应报文样例
+####	请求报文样例
+####	响应报文样例
