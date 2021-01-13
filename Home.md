@@ -423,47 +423,47 @@ ulimit -c unlimited
 			"ip" : "192.168.56.129" ,
 			"port" : "10608" ,
 			"listenBacklog" : 1024 ,
-			"processCount" : 1 ,
-			"restartWhen" : "" ,
-			"maxTaskcount" : 1000000 ,
-			"taskTimeoutPercent" : 95 ,
-			"perfmsEnable" : 1 ,
-			"totalTimeout" : 60 ,
-			"keepAliveIdleTimeout" : 300 ,
-			"keepAliveMaxTime" : 1800 ,
-			"showStatusInterval" : 10 ,
-			"maxChildProcessExitTime" : 10 ,
-			"maxHttpResponse" : 1024 ,
+			"processCount" : 1 ,        //uhp启动进程数
+			"restartWhen" : "" ,        //定时重启时间 如："03:58"，防止出入输出插件长时间运行内存泄漏等问题
+			"maxTaskcount" : 1000000 ,  //服务端支持最大连接数
+			"taskTimeoutPercent" : 95 , //业务处理超时线程占整个线程池的比例，如果超过95，服务自动重启，防止服务处于僵死状态
+			"perfmsEnable" : 1 ,        //导出性能日志，编译后续性能分析
+			"totalTimeout" : 60 ,       //业务处理超时时间
+			"keepAliveIdleTimeout" : 300 , //长连接空闲时保持时间，超过这时间服务端关闭连接
+			"keepAliveMaxTime" : 1800 , //长连接最大保持实际，超过这个时间，通知客户端断开连接，重新连接。
+			"showStatusInterval" : 10 , //定时线程工作日志输出
+			"maxChildProcessExitTime" : 10 , //守护退出时，等待子进程最大时间，超过时间被强杀回收
+			"maxHttpResponse" : 1024 , //http响应缓冲区内存大小
 			"pluginInputPath" : "/home/dep_xlz/lib/libsequence_input.so" ,
 			"pluginOutputPath" : "/home/dep_xlz/lib/libseqmysql_output.so"
 		} ,
 		"threadpool" : 
 		{
-			"minThreads" : 10 ,
-			"maxThreads" : 100 ,
-			"taskTimeout" : 60 ,
-			"threadWaitTimeout" : 2 ,
-			"threadSeed" : 5
+			"minThreads" : 10 ,       //最下线程数
+			"maxThreads" : 100 ,      //最大线程数
+			"taskTimeout" : 60 ,      //线程处理超时时间
+			"threadWaitTimeout" : 2 , //默认2秒，线程池线程最大等待唤醒时间，主要用于日志输出，查看休眠线程是否处于僵死状态。
+			"threadSeed" : 5          //添加任务时增加线程因子，任务个数是改因子倍数数才增加线程。
 		} ,
 		"log" : 
 		{
-			"rotate_size" : "10MB" ,
-			"main_loglevel" : "INFO" ,
-			"monitor_loglevel" : "INFO" ,
-			"worker_loglevel" : "INFO"
+			"rotate_size" : "10MB" ,  //日志转档大小
+			"main_loglevel" : "INFO" , 
+			"monitor_loglevel" : "INFO" , //守护进程日志等级
+			"worker_loglevel" : "INFO"    //工作进程日志等级
 		} ,
-		"plugin" : 
+		"plugin" :   //保留字段，主要用户输入、输出插件配置
 		{
-			"int1" : 3306 ,
-			"int2" : 10 ,
-			"int3" : 100 ,
+			"int1" : 3306 ,         
+			"int2" : 10 ,            //最小线程
+			"int3" : 100 ,           //最大线程
 			"int4" : 0 ,
 			"int5" : 0 ,
 			"int6" : 0 ,
-			"str301" : "mysqldb" ,
-			"str302" : "mysqldb" ,
-			"str501" : "192.168.56.129" ,
-			"str502" : "mysqldb" ,
+			"str301" : "mysqldb" ,   //数据库用户名
+			"str302" : "mysqldb" ,   //数据库密码
+			"str501" : "192.168.56.129" , //数据库地址
+			"str502" : "mysqldb" ,        //数据库dbname
 			"str801" : "" ,
 			"str802" : "" ,
 			"str1281" : "" ,
