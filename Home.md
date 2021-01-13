@@ -413,7 +413,7 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/lib
 export LANG=zh_CN.GB18030
 ulimit -c unlimited
 ```
-* 生成初始化uhp.conf配置
+* 生成初始化配置文件uhp.conf
 ```
 [dep_xlz@localhost etc]$ uhp -a init
 WARN : /home/dep_xlz/etc exist !
