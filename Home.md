@@ -460,11 +460,11 @@ WARN : /home/dep_xlz/etc exist !
 			"monitor_loglevel" : "INFO" , //守护进程日志等级
 			"worker_loglevel" : "INFO"    //工作进程日志等级
 		} ,
-		"plugin" :   //保留字段，主要用户输入、输出插件配置
+		"plugin" :   //保留字段，主要用户输入、输出插件配置。以下序列中心插件为例：
 		{
 			"int1" : 3306 ,         
-			"int2" : 10 ,            //最小线程
-			"int3" : 100 ,           //最大线程
+			"int2" : 10 ,            //异步获取最小线程池大小
+			"int3" : 100 ,           //异步获取最大线程池大小
 			"int4" : 0 ,
 			"int5" : 0 ,
 			"int6" : 0 ,
