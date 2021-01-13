@@ -258,6 +258,8 @@ int test_cursor( char *name, StrSeqAtrrMap *p_seqMap )
 
 ####  数据模型设计
 
+* 表结构字段说明
+
 |字段名称|中文说明|字段类型|约束|备注|
 |---|---|---|---|---|
 id		|增值id		|BIGINT		|NOT NULL	|主键
@@ -280,8 +282,8 @@ create_time	|创建时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
 update_time	|修改时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
 remark		|备注		|VARCHAR(100)	|		|
 
+* sql脚本自带性能测试案例
 ```
-
 DROP TABLE bs_seq_rule;
 CREATE TABLE  bs_seq_rule
 (
@@ -307,7 +309,32 @@ CREATE TABLE  bs_seq_rule
 	PRIMARY KEY (id) 
 	
 );
+
+
 ALTER TABLE bs_seq_rule ADD UNIQUE ( seq_name );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test1",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val, step ) VALUES("seq_test2",1,999999999999999999, 1,2 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test3",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test4",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test5",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test6",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test7",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test8",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test9",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test10",1,999999999999999999, 1 );
+
+DROP TABLE bs_seq_test;
+CREATE TABLE  bs_seq_test
+(
+	id  BIGINT NOT NULL   COMMENT 'seqid' ,
+	seq_name VARCHAR(32) NOT NULL COMMENT '序列名称' ,
+	create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '创建时间' ,
+	update_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '修改时间' ,
+	remark  VARCHAR(100)  COMMENT '备注' ,
+	PRIMARY KEY (id, seq_name) 
+	
+);
+
 ```	
 
 ####	序列中心输入插件
