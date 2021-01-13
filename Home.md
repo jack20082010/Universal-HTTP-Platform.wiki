@@ -397,6 +397,8 @@ Content-length: 98^M
 
 ```
 ## 编译
+先安装mysql客户端开发包
+yum install mysql-community-devel.x86_64
 sh makeinstall.sh 
 编译后安装到$HOME/bin、$HOME/shbin、$HOME/include、$HOME/lib等目录
 ## 安装
