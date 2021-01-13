@@ -398,11 +398,13 @@ Content-length: 98^M
 ```
 ## 编译
 先安装mysql客户端开发包
+```
 yum install mysql-community-devel.x86_64
 sh makeinstall.sh 
+```
 编译后安装到$HOME/bin、$HOME/shbin、$HOME/include、$HOME/lib等目录
 ## 安装
-*添加当前用户的环境变量
+* 添加当前用户的环境变量
 ```
 PATH=$PATH:$HOME/.local/bin:$HOME/bin:$HOME/shbin
 export PATH
@@ -410,4 +412,66 @@ export PATH
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/lib
 export LANG=zh_CN.GB18030
 ulimit -c unlimited
+```
+* uhp.conf配置文件说明
+```
+{
+	"httpserver" : 
+	{
+		"server" : 
+		{
+			"ip" : "192.168.56.129" ,
+			"port" : "10608" ,
+			"listenBacklog" : 1024 ,
+			"processCount" : 1 ,
+			"restartWhen" : "" ,
+			"maxTaskcount" : 1000000 ,
+			"taskTimeoutPercent" : 95 ,
+			"perfmsEnable" : 1 ,
+			"totalTimeout" : 60 ,
+			"keepAliveIdleTimeout" : 300 ,
+			"keepAliveMaxTime" : 1800 ,
+			"showStatusInterval" : 10 ,
+			"maxChildProcessExitTime" : 10 ,
+			"maxHttpResponse" : 1024 ,
+			"pluginInputPath" : "/home/dep_xlz/lib/libsequence_input.so" ,
+			"pluginOutputPath" : "/home/dep_xlz/lib/libseqmysql_output.so"
+		} ,
+		"threadpool" : 
+		{
+			"minThreads" : 10 ,
+			"maxThreads" : 100 ,
+			"taskTimeout" : 60 ,
+			"threadWaitTimeout" : 2 ,
+			"threadSeed" : 5
+		} ,
+		"log" : 
+		{
+			"rotate_size" : "10MB" ,
+			"main_loglevel" : "INFO" ,
+			"monitor_loglevel" : "INFO" ,
+			"worker_loglevel" : "INFO"
+		} ,
+		"plugin" : 
+		{
+			"int1" : 3306 ,
+			"int2" : 10 ,
+			"int3" : 100 ,
+			"int4" : 0 ,
+			"int5" : 0 ,
+			"int6" : 0 ,
+			"str301" : "mysqldb" ,
+			"str302" : "mysqldb" ,
+			"str501" : "192.168.56.129" ,
+			"str502" : "mysqldb" ,
+			"str801" : "" ,
+			"str802" : "" ,
+			"str1281" : "" ,
+			"str1282" : "" ,
+			"str2551" : "" ,
+			"str2552" : ""
+		}
+	}
+}
+
 ```
