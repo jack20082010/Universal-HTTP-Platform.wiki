@@ -413,6 +413,14 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/lib
 export LANG=zh_CN.GB18030
 ulimit -c unlimited
 ```
+* 生成初始化uhp.conf配置
+```
+[dep_xlz@localhost etc]$ uhp -a init
+WARN : /home/dep_xlz/etc exist !
+/home/dep_xlz/etc/uhp.conf created
+
+```
+
 * uhp.conf配置文件说明
 ```
 {
@@ -434,8 +442,8 @@ ulimit -c unlimited
 			"showStatusInterval" : 10 , //定时线程工作日志输出
 			"maxChildProcessExitTime" : 10 , //守护退出时，等待子进程最大时间，超过时间被强杀回收
 			"maxHttpResponse" : 1024 , //http响应缓冲区内存大小
-			"pluginInputPath" : "/home/dep_xlz/lib/libsequence_input.so" ,
-			"pluginOutputPath" : "/home/dep_xlz/lib/libseqmysql_output.so"
+			"pluginInputPath" : "/home/dep_xlz/lib/libsequence_input.so" , //输入插件路径
+			"pluginOutputPath" : "/home/dep_xlz/lib/libseqmysql_output.so" //输出插件路径
 		} ,
 		"threadpool" : 
 		{
@@ -474,4 +482,21 @@ ulimit -c unlimited
 	}
 }
 
+```
+* uhp服务启动
+```
+[dep_xlz@localhost etc]$ uhp.sh start
+server_conf_pathfilename[/home/dep_xlz/etc/uhp.conf]
+uhp start ok
+dep_xlz   46598      1  0 12:02 ?        00:00:00 uhp -f uhp.conf -a start
+dep_xlz   46600  46598  2 12:02 ?        00:00:00 uhp -f uhp.conf -a start
+```
+* uhp服务停止
+```
+[dep_xlz@localhost etc]$ uhp.sh stop
+dep_xlz   41061      1  0 01:46 ?        00:00:03 uhp -f uhp.conf -a start
+dep_xlz   41063  41061  0 01:46 ?        00:01:23 uhp -f uhp.conf -a start
+cost time 1 41061 wait closing
+cost time 2 41061 wait closing
+uhp end ok
 ```
