@@ -29,6 +29,191 @@ DB: 业务处理相关持久化数据
 
 3. 流程说明
 应用通过uhp-sdk 发起http请求，Uhp server通过epoll线程不断接收数据，当请求报文接收完成时，先调用plgin_input插件处理相关业务报文数据，如果报文参数不合法，直接报不合法信息报文响应给uhp-sdk客户端。如果报文合法则调用线程池的addTask接口增加任务到线程池的task-queue队列，当任务列表不为空时，唤醒线程池中的任意线程通过callback函数回调plugin_output输出插件，进行相关业务处理，业务处理完成后把响应报文添加到epoll发送队列，最后由epoll线程把响应报文返回给uhp-sdk客户端。
+
+### 相关服务插件化
+1. Uhp是通用的http服务框架，要实现相关服务只需要开发相关输入、输出插件即可。
+标准插件接口：
+2. int Load();            // uhp启动时动态加载，初始化相关资源
+3. int Unload();			// uhp程序退出时卸载调用，释放相关初始化资源
+4. int Doworker( struct AcceptedSession *p_session );  //uhp线程池处理请求相关业务
+
+####   序列中心插件
+采用服务端、客户端多机缓存模式，每个序列独立一把锁，不同序列访问互不竞争，最大程序提高序列的并发性能。
+支持单笔获取和批量获取模式，适应不同业务需求，支持控制台修改缓存数量，客户端无需重启服务就能提高序列的性能。
+
+####  数据模型设计
+
+* 表结构字段说明
+
+|字段名称|中文说明|字段类型|约束|备注|
+|---|---|---|---|---|
+id		|增值id		|BIGINT		|NOT NULL	|主键
+seq_name	|序列名称	|VARCHAR (64) 	|NOT NULL	|唯一索引
+seq_desc	|序列描述	|VARCHAR (80)	|	        |
+seq_type	|序列类型	|INT		|DEFAULT 0	|默认值0
+min_val		|最小值		|BIGINT		|NOT NULL	|
+max_val		|最大值		|BIGINT		|NOT NULL	|
+cur_val		|当前值		|BIGINT		|DEFAULT 0	|默认值0
+step		|增长步长	|INT		|DEFAULT 1	|默认值1
+alert_diff	|服务端告警值	|INT		|DEFAULT 500	|默认值500，少于500触发异步获取
+cache		|服务端缓存个数	|INT		|DEFAULT 1000	|一次获取个数
+client_cache	|客户端缓存个数	|INT		|DEFAULT 100	|一次获取个数
+client_alert_diff| 客户端告警值	|INT		|DEFAULT 50	|默认值50，少于100触发异步获取
+batch_cache	|cache队列长度	|INT		|DEFAULT 10	|cache队列长度,批量获取使用
+batch_fetch	|每次提取cache数|INT		|DEFAULT 3	|每次提取个数方便cache,批量获取使用
+status		|状态		|INT		|DEFAULT 0	|	默认启用
+cycle		|是否循环	|INT		|DEFAULT 1	|默认循环
+create_time	|创建时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
+update_time	|修改时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
+remark		|备注		|VARCHAR(100)	|		|
+
+* sql脚本自带性能测试案例
+```
+DROP TABLE bs_seq_rule;
+CREATE TABLE  bs_seq_rule
+(
+	id  BIGINT NOT NULL AUTO_INCREMENT  COMMENT '增值id' ,
+	seq_name VARCHAR(64) NOT NULL COMMENT '序列名称' ,
+	seq_desc VARCHAR(80) COMMENT '序列描述' ,
+	seq_type INT DEFAULT 0 COMMENT '默认非严格单调递增' ,
+	min_val  BIGINT NOT NULL  COMMENT '最小值' ,
+	max_val  BIGINT NOT NULL  COMMENT '最大值' ,
+	cur_val BIGINT DEFAULT 0 NOT NULL  COMMENT '当前值' ,
+	step INT DEFAULT 1  COMMENT '步长' ,
+	alert_diff INT DEFAULT 500  COMMENT '剩余个数告警',
+	CACHE INT DEFAULT 1000 COMMENT '内存缓存个数' ,
+	client_cache INT DEFAULT 100 COMMENT '客户端内存缓存个数',
+	client_alert_diff INT DEFAULT 50  COMMENT '剩余个数告警',
+	batch_cache INT DEFAULT 10  COMMENT 'cache队列长度,批量获取使用' ,
+	batch_fetch INT DEFAULT 3   COMMENT '每次提取个数方便cache,批量获取使用' ,
+	STATUS  INT DEFAULT 0 COMMENT '默认启用' ,
+	cycle INT DEFAULT 1 COMMENT '默认循环' ,
+	create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '创建时间' ,
+	update_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '修改时间' ,
+	remark  VARCHAR(100)  COMMENT '备注' ,
+	PRIMARY KEY (id) 
+	
+);
+
+
+ALTER TABLE bs_seq_rule ADD UNIQUE ( seq_name );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test1",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val, step ) VALUES("seq_test2",1,999999999999999999, 1,2 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test3",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test4",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test5",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test6",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test7",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test8",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test9",1,999999999999999999, 1 );
+insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test10",1,999999999999999999, 1 );
+
+DROP TABLE bs_seq_test;
+CREATE TABLE  bs_seq_test
+(
+	id  BIGINT NOT NULL   COMMENT 'seqid' ,
+	seq_name VARCHAR(32) NOT NULL COMMENT '序列名称' ,
+	create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '创建时间' ,
+	update_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '修改时间' ,
+	remark  VARCHAR(100)  COMMENT '备注' ,
+	PRIMARY KEY (id, seq_name) 
+	
+);
+
+```	
+
+####	序列中心输入插件
+对输入报文进行合法性检查。
+```
+int Cplugin::Doworker( struct AcceptedSession *p_session )
+
+{	char		*p_content = NULL;
+	int		value_len;
+	char		nret;
+	char		*p_uri = NULL;
+	int		uri_len;
+	struct HttpEnv  *p_httpEnv = NULL;
+	char		*p_response = NULL;
+	char		err_msg[256];
+	
+	memset( err_msg, 0, sizeof(err_msg) );
+	p_httpEnv = GetSessionHttpEnv( p_session );
+	p_response = GetSessionResponse( p_session );
+	p_uri = GetHttpHeaderPtr_URI( p_httpEnv , & uri_len );
+	INFOLOGSG( "uri[%.*s]" , uri_len , p_uri );
+	
+	p_content = QueryHttpHeaderPtr( p_httpEnv , HTTP_HEADER_CONTENT_TYPE , & value_len );
+	if( !STRNICMP( p_content , == , HTTP_HEADER_CONTENT_TYPE_JSON , sizeof(HTTP_HEADER_CONTENT_TYPE_JSON) -1 ) )
+	{
+		snprintf( err_msg, sizeof(err_msg)-1, "content_type[%.*s] Is InCorrect" , value_len , p_content );
+		ERRORLOGSG( err_msg );
+		SET_ERROR_RESPONSE( p_response, -1, err_msg );
+		return -1;
+	}
+
+	if( uri_len == sizeof(URI_SEQUENCE)-1 && STRNICMP( p_uri , == , URI_SEQUENCE , uri_len ) )
+	{
+		//正常处理
+	}
+	else
+	{
+		snprintf( err_msg, sizeof(err_msg)-1, "uri unknown uri[%.*s]" , uri_len , p_uri );
+		ERRORLOGSG( err_msg  ); 
+		SET_ERROR_RESPONSE( p_response, -1, err_msg );
+		return -1;
+	}
+	
+	return 0;
+}
+
+```
+####	序列中心输出插件
+1. 单个获取流程
+
+![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/one_seq.bmp)
+
+2. 批量获取流程
+
+![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/bat_seq.bmp)
+
+3.客户端libuhp_sdk.so插件
+
+* SDK加载初始化时设置后台多个序列中心服务地址和端口，自带负载均均衡机制，当某一台服务不可用时，
+会进行熔断一段时间，然后自动转连到其他服务。后台服务支持分布式多活部署，保证了应用获取序列的高可用。
+
+* 获取api接口
+
+unsigned long long GetSequence( char* name ) ;
+
+* 获取流程
+
+![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/sdk_seq.bmp)
+
+####	请求报文样例
+```
+POST /sequence HTTP/1.1^M
+Content-Type: application/json^M
+User-Agent: PostmanRuntime/7.26.8^M
+Accept: */*^M
+Postman-Token: d9354e84-a7f6-4ad7-befd-a6644dfdd9a8^M
+Host: 192.168.56.129:10608^M
+Accept-Encoding: gzip, deflate, br^M
+Connection: keep-alive^M
+Content-Length: 35^M
+^M
+{ "name": "seq_test1", "count": 1 } 
+
+```
+####	响应报文样例
+```
+HTTP/1.1 200 OK^M
+Connection: keep-alive^M
+Content-Type: application/jsonutf-8^M
+Content-length: 98^M
+^M
+{ "errorCode":"0", "value":609705, "count":1, "step":1, "client_cache":0, "client_alert_diff":50 }
+
+```
 ###     数据库访问插件
 使用MySQL C API中Stmt 预处理接口，采用变量绑定执行sql，无需多次解析sql，是目前执行效率最高的方式。支持批量获取数据和批量插入。
 
@@ -243,190 +428,6 @@ int test_cursor( char *name, StrSeqAtrrMap *p_seqMap )
 }
 
 ```
-### 相关服务插件化
-1. Uhp是通用的http服务框架，要实现相关服务只需要开发相关输入、输出插件即可。
-标准插件接口：
-2. int Load();            // uhp启动时动态加载，初始化相关资源
-3. int Unload();			// uhp程序退出时卸载调用，释放相关初始化资源
-4. int Doworker( struct AcceptedSession *p_session );  //uhp线程池处理请求相关业务
-
-####   序列中心插件
-采用服务端、客户端多机缓存模式，每个序列独立一把锁，不同序列访问互不竞争，最大程序提高序列的并发性能。
-支持单笔获取和批量获取模式，适应不同业务需求，支持控制台修改缓存数量，客户端无需重启服务就能提高序列的性能。
-
-####  数据模型设计
-
-* 表结构字段说明
-
-|字段名称|中文说明|字段类型|约束|备注|
-|---|---|---|---|---|
-id		|增值id		|BIGINT		|NOT NULL	|主键
-seq_name	|序列名称	|VARCHAR (64) 	|NOT NULL	|唯一索引
-seq_desc	|序列描述	|VARCHAR (80)	|	        |
-seq_type	|序列类型	|INT		|DEFAULT 0	|默认值0
-min_val		|最小值		|BIGINT		|NOT NULL	|
-max_val		|最大值		|BIGINT		|NOT NULL	|
-cur_val		|当前值		|BIGINT		|DEFAULT 0	|默认值0
-step		|增长步长	|INT		|DEFAULT 1	|默认值1
-alert_diff	|服务端告警值	|INT		|DEFAULT 500	|默认值500，少于500触发异步获取
-cache		|服务端缓存个数	|INT		|DEFAULT 1000	|一次获取个数
-client_cache	|客户端缓存个数	|INT		|DEFAULT 100	|一次获取个数
-client_alert_diff| 客户端告警值	|INT		|DEFAULT 50	|默认值50，少于100触发异步获取
-batch_cache	|cache队列长度	|INT		|DEFAULT 10	|cache队列长度,批量获取使用
-batch_fetch	|每次提取cache数|INT		|DEFAULT 3	|每次提取个数方便cache,批量获取使用
-status		|状态		|INT		|DEFAULT 0	|	默认启用
-cycle		|是否循环	|INT		|DEFAULT 1	|默认循环
-create_time	|创建时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
-update_time	|修改时间	|DATETIME 	|DEFAULT NOW()	|默认值当前时间
-remark		|备注		|VARCHAR(100)	|		|
-
-* sql脚本自带性能测试案例
-```
-DROP TABLE bs_seq_rule;
-CREATE TABLE  bs_seq_rule
-(
-	id  BIGINT NOT NULL AUTO_INCREMENT  COMMENT '增值id' ,
-	seq_name VARCHAR(64) NOT NULL COMMENT '序列名称' ,
-	seq_desc VARCHAR(80) COMMENT '序列描述' ,
-	seq_type INT DEFAULT 0 COMMENT '默认非严格单调递增' ,
-	min_val  BIGINT NOT NULL  COMMENT '最小值' ,
-	max_val  BIGINT NOT NULL  COMMENT '最大值' ,
-	cur_val BIGINT DEFAULT 0 NOT NULL  COMMENT '当前值' ,
-	step INT DEFAULT 1  COMMENT '步长' ,
-	alert_diff INT DEFAULT 500  COMMENT '剩余个数告警',
-	CACHE INT DEFAULT 1000 COMMENT '内存缓存个数' ,
-	client_cache INT DEFAULT 100 COMMENT '客户端内存缓存个数',
-	client_alert_diff INT DEFAULT 50  COMMENT '剩余个数告警',
-	batch_cache INT DEFAULT 10  COMMENT 'cache队列长度,批量获取使用' ,
-	batch_fetch INT DEFAULT 3   COMMENT '每次提取个数方便cache,批量获取使用' ,
-	STATUS  INT DEFAULT 0 COMMENT '默认启用' ,
-	cycle INT DEFAULT 1 COMMENT '默认循环' ,
-	create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '创建时间' ,
-	update_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '修改时间' ,
-	remark  VARCHAR(100)  COMMENT '备注' ,
-	PRIMARY KEY (id) 
-	
-);
-
-
-ALTER TABLE bs_seq_rule ADD UNIQUE ( seq_name );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test1",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val, step ) VALUES("seq_test2",1,999999999999999999, 1,2 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test3",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test4",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test5",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test6",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test7",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test8",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test9",1,999999999999999999, 1 );
-insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test10",1,999999999999999999, 1 );
-
-DROP TABLE bs_seq_test;
-CREATE TABLE  bs_seq_test
-(
-	id  BIGINT NOT NULL   COMMENT 'seqid' ,
-	seq_name VARCHAR(32) NOT NULL COMMENT '序列名称' ,
-	create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '创建时间' ,
-	update_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '修改时间' ,
-	remark  VARCHAR(100)  COMMENT '备注' ,
-	PRIMARY KEY (id, seq_name) 
-	
-);
-
-```	
-
-####	序列中心输入插件
-对输入报文进行合法性检查。
-```
-int Cplugin::Doworker( struct AcceptedSession *p_session )
-
-{	char		*p_content = NULL;
-	int		value_len;
-	char		nret;
-	char		*p_uri = NULL;
-	int		uri_len;
-	struct HttpEnv  *p_httpEnv = NULL;
-	char		*p_response = NULL;
-	char		err_msg[256];
-	
-	memset( err_msg, 0, sizeof(err_msg) );
-	p_httpEnv = GetSessionHttpEnv( p_session );
-	p_response = GetSessionResponse( p_session );
-	p_uri = GetHttpHeaderPtr_URI( p_httpEnv , & uri_len );
-	INFOLOGSG( "uri[%.*s]" , uri_len , p_uri );
-	
-	p_content = QueryHttpHeaderPtr( p_httpEnv , HTTP_HEADER_CONTENT_TYPE , & value_len );
-	if( !STRNICMP( p_content , == , HTTP_HEADER_CONTENT_TYPE_JSON , sizeof(HTTP_HEADER_CONTENT_TYPE_JSON) -1 ) )
-	{
-		snprintf( err_msg, sizeof(err_msg)-1, "content_type[%.*s] Is InCorrect" , value_len , p_content );
-		ERRORLOGSG( err_msg );
-		SET_ERROR_RESPONSE( p_response, -1, err_msg );
-		return -1;
-	}
-
-	if( uri_len == sizeof(URI_SEQUENCE)-1 && STRNICMP( p_uri , == , URI_SEQUENCE , uri_len ) )
-	{
-		//正常处理
-	}
-	else
-	{
-		snprintf( err_msg, sizeof(err_msg)-1, "uri unknown uri[%.*s]" , uri_len , p_uri );
-		ERRORLOGSG( err_msg  ); 
-		SET_ERROR_RESPONSE( p_response, -1, err_msg );
-		return -1;
-	}
-	
-	return 0;
-}
-
-```
-####	序列中心输出插件
-1. 单个获取流程
-
-![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/one_seq.bmp)
-
-2. 批量获取流程
-
-![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/bat_seq.bmp)
-
-3.客户端libuhp_sdk.so插件
-
-* SDK加载初始化时设置后台多个序列中心服务地址和端口，自带负载均均衡机制，当某一台服务不可用时，
-会进行熔断一段时间，然后自动转连到其他服务。后台服务支持分布式多活部署，保证了应用获取序列的高可用。
-
-* 获取api接口
-
-unsigned long long GetSequence( char* name ) ;
-
-* 获取流程
-
-![](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/sdk_seq.bmp)
-
-####	请求报文样例
-```
-POST /sequence HTTP/1.1^M
-Content-Type: application/json^M
-User-Agent: PostmanRuntime/7.26.8^M
-Accept: */*^M
-Postman-Token: d9354e84-a7f6-4ad7-befd-a6644dfdd9a8^M
-Host: 192.168.56.129:10608^M
-Accept-Encoding: gzip, deflate, br^M
-Connection: keep-alive^M
-Content-Length: 35^M
-^M
-{ "name": "seq_test1", "count": 1 } 
-
-```
-####	响应报文样例
-```
-HTTP/1.1 200 OK^M
-Connection: keep-alive^M
-Content-Type: application/jsonutf-8^M
-Content-length: 98^M
-^M
-{ "errorCode":"0", "value":609705, "count":1, "step":1, "client_cache":0, "client_alert_diff":50 }
-
-```
 ## 编译
 先安装mysql客户端开发包
 ```
@@ -539,7 +540,7 @@ uhp end ok
 #include <string.h>
 #include "dbsqlca.h"
 #include "dbutil.h"
-#include "uhp_sdk.h"
+#include "seq_sdk.h"
 
 CDbSqlcaPool 		*m_pdbpool = NULL;
 
