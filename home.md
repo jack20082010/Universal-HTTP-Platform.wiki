@@ -70,7 +70,8 @@ remark		|备注		|VARCHAR(100)	|		|
 
 * sql脚本自带性能测试案例
 ```
-DROP TABLE bs_seq_rule;
+set names GBK;
+DROP TABLE  IF EXISTS bs_seq_rule;
 CREATE TABLE  bs_seq_rule
 (
 	id  BIGINT NOT NULL AUTO_INCREMENT  COMMENT '增值id' ,
@@ -109,7 +110,7 @@ insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test8
 insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test9",1,999999999999999999, 1 );
 insert into bs_seq_rule( seq_name, min_val, max_val, cur_val ) VALUES("seq_test10",1,999999999999999999, 1 );
 
-DROP TABLE bs_seq_test;
+DROP TABLE  IF EXISTS bs_seq_test;
 CREATE TABLE  bs_seq_test
 (
 	id  BIGINT NOT NULL   COMMENT 'seqid' ,
