@@ -660,8 +660,13 @@ int main()
 ```
 
 ## 性能对比
-测试炮平台:
-CPU: i7-10710u MEM: 16 GB
+
+测试硬件环境:
+
+数据库、后台服务、客户端都是在同一机器上测试。
+
+笔记本： CPU: i7-10710u MEM: 16 GB
+ 
 结果显示，滴滴的tindyid tps约为1.6万，而uhp的序列中心插件高达3.7万，超出tindyid两倍
 ![滴滴的tindyid性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tidyid-benchmark.png)
 ![uhp的序列中心插件性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhpseq-benchmark.png)
