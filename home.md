@@ -674,4 +674,4 @@ int main()
 性能上结论跟昨晚一样是滴滴tinyid的2倍
 
 ![滴滴的tindyid性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tidyid-benchmark.png)
-![uhp的序列中心插件性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhpseq-benchmark.png)
+![uhp的序列插件性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhpseq-benchmark.png)
