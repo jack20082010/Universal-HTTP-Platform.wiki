@@ -662,16 +662,13 @@ int main()
 ## 性能对比
 
 测试硬件环境:
-
-数据库、后台服务、客户端都是在同一机器上测试。
-
-笔记本： CPU: i7-10710u MEM: 16 GB
- 
-使用wrk工具测试结果：
-
+<br/>数据库、后台服务、客户端都是在同一机器上测试。
+<br/>笔记本： CPU: i7-10710u MEM: 16 GB
+<br/>使用wrk工具测试结果：
 1. 滴滴tps 1.7万，平均耗时4.57毫秒，最大134.47毫秒
-1. 自研tps 3.7万, 平均耗时1.16毫秒，最大32.48毫秒
-性能上结论跟昨晚一样是滴滴tinyid的2倍
+1. uhp tps 3.7万, 平均耗时1.16毫秒，最大32.48毫秒
+
+结论：性能是滴滴tinyid的2倍
 
 ![滴滴的tindyid性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tidyid-benchmark.png)
 ![uhp的序列插件性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhpseq-benchmark.png)
