@@ -669,5 +669,6 @@ int main()
 1. 滴滴tinyid tps 3.7万，平均耗时10.01毫秒，最大145.11毫秒
 
 结论：性能是滴滴tinyid的4倍
-![uhp序列](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhp_seq.jpg "uhp_seq.jpg")
-![滴滴tinyid](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tinyid.jpg "tinyid.jpg")
+![滴滴tinyid](https://github.com/jack20082010/Universal-HTTP-Platform/blob/main/image/tinyid.jpg)
+![uhp序列](https://github.com/jack20082010/Universal-HTTP-Platform/blob/main/image/uhp_seq.jpg)
+
