@@ -660,25 +660,14 @@ int main()
 
 ## 性能对比
 
-测试硬件环境1:
-<br/>数据库、后台服务、客户端都是在同一机器上测试。
-<br/>笔记本： CPU: i7-10710u MEM: 16 GB
+测试硬件环境:
+<br/>数据库： 158.1.3.74
+<br/>seq服务端： 66.88.1.59
+<br/>压测客户端： 66.88.1.60
 <br/>使用wrk工具测试结果：
-1. 滴滴tps 1.7万，平均耗时4.57毫秒，最大134.47毫秒
-1. uhp tps 3.7万, 平均耗时1.16毫秒，最大32.48毫秒
+1. uhp序列 tps 14.4.万, 平均耗时2.81毫秒，最大42.3毫秒
+1. 滴滴tinyid tps 3.7万，平均耗时10.01毫秒，最大145.11毫秒
 
-![滴滴的tindyid性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tidyid-benchmark.png)
-![uhp的序列插件性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhpseq-benchmark.png)
-
-
-测试硬件环境2:
-<br/>数据库、后台服务、客户端在不同机器上测试。
-<br/>后台服务： CPU: E5-2620v4@2.1Ghz, 16core MEM: 32 GB
-<br/>客户端：   CPU: E5-2620v4@2.1Ghz, 16core MEM: 32 GB（配置相同的两台机器）
-<br/>使用wrk工具测试结果：
-1. 滴滴tps 3.2万，平均耗时1.6毫秒，最大51.48毫秒
-1. uhp tps 7.2万, 平均耗时0.6毫秒，最大15.73毫秒
-
-![滴滴的tindyid性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tinyid-benchmark2.PNG)
-![uhp的序列插件性能](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhp-benchmark2.PNG)
-结论：性能是滴滴tinyid的2倍
+结论：性能是滴滴tinyid的4倍
+![uhp序列](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/uhp_seq.jpg "uhp_seq.jpg")
+![滴滴tinyid](https://github.com/xulongzhong/Universal-HTTP-Plantform/blob/main/image/tinyid.jpg "tinyid.jpg")
