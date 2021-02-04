@@ -81,6 +81,7 @@ CREATE TABLE  bs_seq_rule
 	min_val  BIGINT NOT NULL  COMMENT '最小值' ,
 	max_val  BIGINT NOT NULL  COMMENT '最大值' ,
 	cur_val BIGINT DEFAULT 0 NOT NULL  COMMENT '当前值' ,
+        alert_val BIGINT DEFAULT 0 NOT NULL  COMMENT '告警值' ,
 	step INT DEFAULT 1  COMMENT '步长' ,
 	alert_diff INT DEFAULT 500  COMMENT '剩余个数告警',
 	CACHE INT DEFAULT 1000 COMMENT '内存缓存个数' ,
@@ -124,51 +125,6 @@ CREATE TABLE  bs_seq_test
 
 ```	
 
-####	序列中心输入插件
-对输入报文进行合法性检查。
-```
-int Cplugin::Doworker( struct AcceptedSession *p_session )
-
-{	char		*p_content = NULL;
-	int		value_len;
-	char		nret;
-	char		*p_uri = NULL;
-	int		uri_len;
-	struct HttpEnv  *p_httpEnv = NULL;
-	char		*p_response = NULL;
-	char		err_msg[256];
-	
-	memset( err_msg, 0, sizeof(err_msg) );
-	p_httpEnv = GetSessionHttpEnv( p_session );
-	p_response = GetSessionResponse( p_session );
-	p_uri = GetHttpHeaderPtr_URI( p_httpEnv , & uri_len );
-	INFOLOGSG( "uri[%.*s]" , uri_len , p_uri );
-	
-	p_content = QueryHttpHeaderPtr( p_httpEnv , HTTP_HEADER_CONTENT_TYPE , & value_len );
-	if( !STRNICMP( p_content , == , HTTP_HEADER_CONTENT_TYPE_JSON , sizeof(HTTP_HEADER_CONTENT_TYPE_JSON) -1 ) )
-	{
-		snprintf( err_msg, sizeof(err_msg)-1, "content_type[%.*s] Is InCorrect" , value_len , p_content );
-		ERRORLOGSG( err_msg );
-		SET_ERROR_RESPONSE( p_response, -1, err_msg );
-		return -1;
-	}
-
-	if( uri_len == sizeof(URI_SEQUENCE)-1 && STRNICMP( p_uri , == , URI_SEQUENCE , uri_len ) )
-	{
-		//正常处理
-	}
-	else
-	{
-		snprintf( err_msg, sizeof(err_msg)-1, "uri unknown uri[%.*s]" , uri_len , p_uri );
-		ERRORLOGSG( err_msg  ); 
-		SET_ERROR_RESPONSE( p_response, -1, err_msg );
-		return -1;
-	}
-	
-	return 0;
-}
-
-```
 ####	序列中心输出插件
 1. 单个获取流程
 
@@ -233,7 +189,7 @@ int test_select()
         	printf("获取数据库连接失败：errCode[%d] errMsg[%s]\n", pDbSqlca->GetDbErrorCode(), pDbSqlca->GetDbErrorMsg() );
 		return -1;
         }
-     nret = pDbSqlca->BindIn( 1, "seq_test" );
+        nret = pDbSqlca->BindIn( 1, "seq_test" );
 	nret = pDbSqlca->BindOut( 1, "%lld", &STSeq.id );
 	nret = pDbSqlca->BindOut( 2, "%s", STSeq.seq_name );
 	nret = pDbSqlca->BindOut( 3, "%s", STSeq.seq_desc );
