@@ -55,6 +55,7 @@ seq_type	|序列类型	|INT		|DEFAULT 0	|默认值0
 min_val		|最小值		|BIGINT		|NOT NULL	|
 max_val		|最大值		|BIGINT		|NOT NULL	|
 cur_val		|当前值		|BIGINT		|DEFAULT 0	|默认值0
+alert_val	|告警值		|BIGINT		|DEFAULT 0	|默认值0
 step		|增长步长	|INT		|DEFAULT 1	|默认值1
 alert_diff	|服务端告警值	|INT		|DEFAULT 500	|默认值500，少于500触发异步获取
 cache		|服务端缓存个数	|INT		|DEFAULT 1000	|一次获取个数
